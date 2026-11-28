@@ -1,0 +1,150 @@
+@model EstoqueVM
+@{
+    ViewData["Title"] = "Estoque";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Estoque</h1>
+        <p class="sub">@bar.Nome · @Fmt.DiaSemanaLongo(Model.Data), @Fmt.DataCompleta(Model.Data)</p>
+    </div>
+    <div class="status" id="status" data-state="ok"><i class="dot"></i><span id="statusText">Salvo</span></div>
+</div>
+
+<div class="weekbar">
+    <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaAnterior)" aria-label="Semana anterior">@Icon.Of("chevron-left")</a>
+    <div class="week">
+        @foreach (var d in Model.Dias)
+        {
+            <a class="wd @(d == Model.Data ? "on" : "") @(d == Model.Hoje ? "today" : "")" href="?data=@Fmt.Iso(d)">
+                <small>@Fmt.DiaSemana(d)</small><b>@d.Day</b>
+            </a>
+        }
+    </div>
+    <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaSeguinte)" aria-label="Próxima semana">@Icon.Of("chevron-right")</a>
+</div>
+
+@if (Model.TotalProdutos == 0)
+{
+    <div class="empty card">
+        <div class="empty-icon">@Icon.Of("box")</div>
+        <h2>Nenhum produto cadastrado em @bar.Nome</h2>
+        <p class="muted">Cadastre os produtos deste bar para começar a lançar o estoque.</p>
+        <a class="btn primary" asp-controller="Produtos" asp-action="Criar">@Icon.Of("plus")Cadastrar produto</a>
+    </div>
+}
+else
+{
+    <div class="toolbar">
+        <label class="search">
+            @Icon.Of("search")
+            <input type="search" id="busca" placeholder="Buscar produto" autocomplete="off" aria-label="Buscar produto" />
+        </label>
+        <div class="seg filter" role="group" aria-label="Filtro">
+            <button type="button" class="seg-btn on" data-filtro="todos">Todos</button>
+            <button type="button" class="seg-btn" data-filtro="alerta">Em alerta <span class="badge" id="contAlerta">@Model.EmAlerta</span></button>
+        </div>
+    </div>
+
+    <div class="panel" id="estoque"
+         data-data="@Fmt.Iso(Model.Data)"
+         data-url-definir="@Url.Action("Definir", "Estoque")"
+         data-url-contar="@Url.Action("Contar", "Estoque")">
+
+        <div class="tbl-head" aria-hidden="true">
+            <span>Produto</span><span>Estoque</span><span>Abastecimento</span><span>Vendidos</span>
+        </div>
+
+        @foreach (var g in Model.Grupos)
+        {
+            <details class="grp" open>
+                <summary class="grp-title">
+                    <span>@g.Categoria</span><small>@g.Linhas.Count</small>
+                    @Icon.Of("chevron-down", "caret")
+                </summary>
+
+                @foreach (var l in g.Linhas)
+                {
+                    <article class="prod" data-id="@l.Id" data-nome="@l.Nome.ToLowerInvariant()" data-nome-exib="@l.Nome"
+                             data-un="@l.Unidade" data-passo="@Fmt.In(l.Passo)" data-estoque="@Fmt.In(l.Estoque)" data-nivel="@l.Nivel">
+                        <div class="p-name">
+                            <b>@l.Nome</b>
+                            @if (l.Minimo > 0)
+                            {
+                                <small>mínimo @Fmt.Num(l.Minimo) @l.Unidade</small>
+                            }
+                        </div>
+
+                        <button type="button" class="stock" data-act="contar" title="@(l.Estoque < 0 ? $"Saiu {Fmt.Num(-l.Estoque)} {l.Unidade} a mais do que o sistema tinha. Toque para contar o estoque e acertar." : "Toque para contar o estoque")">
+                            <span class="num">@Fmt.Num(Math.Max(0, l.Estoque))</span>
+                            <span class="un">@l.Unidade</span>
+                            <span class="tag">@(l.Estoque < 0 ? $"Faltou {Fmt.Num(-l.Estoque)}" : l.Nivel == "vazio" ? "Zerado" : l.Nivel == "baixo" ? "Baixo" : "")</span>
+                        </button>
+
+                        <div class="p-step" data-label="Abastecimento">
+                            <div class="stp">
+                                <button type="button" data-act="menos" aria-label="Diminuir abastecimento de @l.Nome">@Icon.Of("minus")</button>
+                                <input type="number" inputmode="decimal" step="any" min="0" data-tipo="1" value="@Fmt.In(l.Entrada)" aria-label="Abastecimento de @l.Nome" />
+                                <button type="button" data-act="mais" aria-label="Aumentar abastecimento de @l.Nome">@Icon.Of("plus")</button>
+                            </div>
+                        </div>
+
+                        <div class="p-step" data-label="Vendidos">
+                            <div class="stp">
+                                <button type="button" data-act="menos" aria-label="Diminuir vendidos de @l.Nome">@Icon.Of("minus")</button>
+                                <input type="number" inputmode="decimal" step="any" min="0" data-tipo="2" value="@Fmt.In(l.Saida)" aria-label="Vendidos de @l.Nome" />
+                                <button type="button" data-act="mais" aria-label="Aumentar vendidos de @l.Nome">@Icon.Of("plus")</button>
+                            </div>
+                        </div>
+                    </article>
+                }
+            </details>
+        }
+
+        <p class="empty-filter" id="semResultado" hidden>Nenhum produto encontrado.</p>
+    </div>
+
+    <p class="hint">Toque no número do <b>estoque</b> para fazer a contagem. Se aparecer <b>Faltou</b>, saiu mais do que o sistema tinha: toque nele e conte o estoque para acertar. Abastecimento e vendidos valem para o dia selecionado.</p>
+}
+
+<dialog id="dlgContar">
+    <form method="dialog" id="formContar">
+        <h3 id="contarTitulo"></h3>
+        <p class="aviso-inline" id="contarAviso" hidden></p>
+        <p class="muted">Quanto tem <b>agora</b> no estoque? (<span id="contarUn"></span>)</p>
+        <div class="stp big">
+            <button type="button" data-d="-1" aria-label="Diminuir">@Icon.Of("minus")</button>
+            <input id="contarValor" type="number" inputmode="decimal" step="any" min="0" aria-label="Quantidade em estoque" />
+            <button type="button" data-d="1" aria-label="Aumentar">@Icon.Of("plus")</button>
+        </div>
+        <div class="dlg-actions">
+            <button type="submit" value="cancel" class="btn ghost" formnovalidate>Cancelar</button>
+            <button type="submit" value="ok" class="btn primary">Salvar contagem</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlgAviso">
+    <form method="dialog" id="formAviso">
+        <div class="aviso-ic">@Icon.Of("alert")</div>
+        <h3 id="avisoTitulo">Sem estoque suficiente</h3>
+        <p class="muted" id="avisoTexto"></p>
+        <label class="aviso-campo">Chegou mais? Lance o abastecimento (<span id="avisoUn"></span>)
+            <div class="stp big">
+                <button type="button" data-d="-1" aria-label="Diminuir">@Icon.Of("minus")</button>
+                <input id="avisoQtd" type="number" inputmode="decimal" step="any" min="0" aria-label="Quantidade a abastecer" />
+                <button type="button" data-d="1" aria-label="Aumentar">@Icon.Of("plus")</button>
+            </div>
+        </label>
+        <div class="dlg-actions col">
+            <button type="submit" value="cancel" class="btn ghost" formnovalidate>Cancelar</button>
+            <button type="submit" value="assim" class="btn secondary">Vender mesmo assim</button>
+            <button type="submit" value="abastecer" class="btn primary">Abastecer e vender</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/estoque.js" asp-append-version="true"></script>
+}

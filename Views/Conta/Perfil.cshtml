@@ -1,0 +1,40 @@
+@model PerfilVM
+@{
+    ViewData["Title"] = "Minha conta";
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Minha conta</h1>
+        <p class="sub">@Model.Email</p>
+    </div>
+</div>
+
+<form method="post" asp-action="Perfil" class="form-page">
+    <div asp-validation-summary="ModelOnly" class="flash err"></div>
+    <section class="card form">
+        <h2>Nome de exibição</h2>
+        <p class="muted">É o nome que aparece no menu e no histórico dos lançamentos.</p>
+        <label>Seu nome
+            <input asp-for="Nome" maxlength="60" autocomplete="name" />
+            <span asp-validation-for="Nome" class="field-err"></span>
+        </label>
+        <div class="actions"><button type="submit" class="btn primary">Salvar nome</button></div>
+    </section>
+</form>
+
+<section class="card form-page row-card">
+    <div>
+        <h2>Senha</h2>
+        <p class="muted">Troque a senha de acesso quando quiser.</p>
+    </div>
+    <a class="btn secondary" asp-action="AlterarSenha">@Icon.Of("lock")Alterar senha</a>
+</section>
+
+<section class="card form-page row-card">
+    <div>
+        <h2>Sessão</h2>
+        <p class="muted">Sai da conta neste aparelho.</p>
+    </div>
+    <form method="post" asp-action="Logout" class="inline" data-sair><button type="submit" class="btn secondary">@Icon.Of("logout")Sair</button></form>
+</section>

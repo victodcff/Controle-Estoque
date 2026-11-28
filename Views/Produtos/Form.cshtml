@@ -1,0 +1,74 @@
+@model ProdutoForm
+@{
+    var novo = Model.Id == 0;
+    ViewData["Title"] = novo ? "Novo produto" : "Editar produto";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+}
+
+<div class="form-wrap">
+<div class="page-head">
+    <div class="titles">
+        <a class="back" asp-action="Index">@Icon.Of("chevron-left")Cadastros</a>
+        <h1>@ViewData["Title"]</h1>
+        <p class="sub">@bar.Nome</p>
+    </div>
+</div>
+
+<form method="post" asp-action="Salvar" class="form-page">
+    <input type="hidden" asp-for="Id" />
+    <div asp-validation-summary="ModelOnly" class="flash err"></div>
+
+    <section class="card form">
+        <label>Nome do produto
+            <input asp-for="Nome" maxlength="120" autofocus autocomplete="off" />
+            <span asp-validation-for="Nome" class="field-err"></span>
+        </label>
+
+        <div class="two">
+            <label>Categoria
+                <select asp-for="CategoriaId" asp-items="(SelectList)ViewBag.Categorias">
+                    <option value="0">Escolha…</option>
+                </select>
+                <span asp-validation-for="CategoriaId" class="field-err"></span>
+            </label>
+            <label>Unidade
+                <select asp-for="Unidade" asp-items="Html.GetEnumSelectList<UnidadeMedida>()"></select>
+            </label>
+        </div>
+
+        <label>Ou crie uma categoria nova
+            <input asp-for="NovaCategoria" maxlength="80" placeholder="Ex.: Bebidas" autocomplete="off" />
+            <span asp-validation-for="NovaCategoria" class="field-err"></span>
+        </label>
+    </section>
+
+    <details class="card disclose" @(Model.EstoqueMinimo > 0 || Model.EstoqueIdeal > 0 ? "open" : "")>
+        <summary>Alerta de estoque <small>(opcional)</small>@Icon.Of("chevron-down", "caret")</summary>
+        <div class="form">
+            <div class="two">
+                <label>Estoque mínimo
+                    <input asp-for="EstoqueMinimo" type="number" step="any" min="0" inputmode="decimal" />
+                    <span asp-validation-for="EstoqueMinimo" class="field-err"></span>
+                </label>
+                <label>Estoque ideal
+                    <input asp-for="EstoqueIdeal" type="number" step="any" min="0" inputmode="decimal" />
+                    <span asp-validation-for="EstoqueIdeal" class="field-err"></span>
+                </label>
+            </div>
+            <p class="hint">No mínimo, o produto aparece em alerta e entra na sugestão de compras. O ideal é quanto você quer ter depois de repor; se deixar 0, o sistema sugere o dobro do mínimo.</p>
+        </div>
+    </details>
+
+    @if (!novo)
+    {
+        <section class="card">
+            <label class="check-inline"><input asp-for="Ativo" type="checkbox" /> Produto ativo <small class="muted">(desmarque para esconder das telas sem apagar o histórico)</small></label>
+        </section>
+    }
+
+    <div class="actions">
+        <a class="btn ghost" asp-action="Index">Cancelar</a>
+        <button type="submit" class="btn primary">Salvar produto</button>
+    </div>
+</form>
+</div>

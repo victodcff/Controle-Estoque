@@ -1,0 +1,94 @@
+@model List<CategoriaLinhaVM>
+@{
+    ViewData["Title"] = "Categorias";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Cadastros</h1>
+        <p class="sub">Categorias valem para os dois bares</p>
+    </div>
+</div>
+
+<div class="tabs" role="tablist">
+    <a asp-controller="Produtos" asp-action="Index">Produtos</a>
+    <a class="on" asp-controller="Categorias" asp-action="Index">Categorias</a>
+</div>
+
+<div class="shelf" id="shelf">
+    <div class="tile tile-new" id="tileNova">
+        <button type="button" class="tile-new-btn" id="novaAbrir">
+            <span class="tile-plus">@Icon.Of("plus")</span>
+            <span>Nova categoria</span>
+        </button>
+    </div>
+
+    @for (var i = 0; i < Model.Count; i++)
+    {
+        var c = Model[i];
+        <article class="tile" data-id="@c.Id" data-nome="@c.Nome" data-total="@c.ProdutosTotal">
+            <header class="tile-top">
+                <span class="tile-n">@((i + 1).ToString("00"))</span>
+                <div class="tile-move">
+                    <form method="post" asp-action="Mover"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direcao" value="-1" />
+                        <button type="submit" class="icon-btn sm" aria-label="Mover @c.Nome para antes" title="Mover para antes" disabled="@(i == 0)">@Icon.Of("chevron-left")</button></form>
+                    <form method="post" asp-action="Mover"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direcao" value="1" />
+                        <button type="submit" class="icon-btn sm" aria-label="Mover @c.Nome para depois" title="Mover para depois" disabled="@(i == Model.Count - 1)">@Icon.Of("chevron-right")</button></form>
+                </div>
+            </header>
+
+            <div class="tile-view">
+                <h3 class="tile-nome">@c.Nome</h3>
+                <p class="tile-meta">@c.Produtos @(c.Produtos == 1 ? "produto" : "produtos") em @bar.Nome</p>
+            </div>
+
+            <footer class="tile-foot">
+                <button type="button" class="tile-act" data-act="editar">@Icon.Of("pencil")Editar</button>
+                <button type="button" class="tile-act danger" data-act="excluir">@Icon.Of("trash")Excluir</button>
+            </footer>
+        </article>
+    }
+</div>
+
+@if (Model.Count == 0)
+{
+    <p class="hint">Crie a primeira categoria ao lado, por exemplo “Carnes” ou “Bebidas”.</p>
+}
+else
+{
+    <p class="hint">A ordem daqui é a ordem em que as categorias aparecem no estoque e nas compras.</p>
+}
+
+<dialog id="dlgCat">
+    <form method="post" id="formCat" data-url-criar="@Url.Action("Criar")" data-url-renomear="@Url.Action("Renomear")">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" id="catId" />
+        <h3 id="catTitulo">Nova categoria</h3>
+        <p class="muted" id="catSub">Categorias valem para os dois bares.</p>
+        <input name="nome" id="catNome" placeholder="Nome da categoria" required minlength="2" maxlength="80" autocomplete="off" aria-label="Nome da categoria" />
+        <div class="dlg-actions">
+            <button type="button" class="btn ghost" id="catCancelar">Cancelar</button>
+            <button type="submit" class="btn primary" id="catOk">Criar</button>
+        </div>
+    </form>
+</dialog>
+
+<dialog id="dlgExcluir">
+    <form method="post" asp-action="Excluir" id="formExcluir">
+        <input type="hidden" name="id" id="excluirId" />
+        <input type="hidden" name="forcar" id="excluirForcar" value="false" />
+        <div class="aviso-ic" id="excluirIc" hidden>@Icon.Of("alert")</div>
+        <h3 id="excluirTitulo"></h3>
+        <p class="muted" id="excluirTexto"></p>
+        <div class="dlg-actions col">
+            <button type="button" class="btn ghost" id="excluirFechar">Cancelar</button>
+            <a class="btn secondary" id="excluirIr" asp-controller="Produtos" asp-action="Index" hidden>Ir para os produtos</a>
+            <button type="submit" class="btn danger" id="excluirOk">Excluir categoria</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/categorias.js" asp-append-version="true"></script>
+}

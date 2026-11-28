@@ -1,0 +1,18 @@
+@{
+    var nome = User.FindFirst("nome")?.Value ?? User.Identity?.Name ?? "";
+    var email = User.Identity?.Name ?? "";
+    var inicial = string.IsNullOrWhiteSpace(nome) ? "?" : nome.Trim().Substring(0, 1).ToUpperInvariant();
+}
+<div class="acct">
+    <div class="acct-top">
+        <span class="avatar">@inicial</span>
+        <span class="who"><b>@nome</b><small>@email</small></span>
+    </div>
+    <button type="button" class="acct-link install" data-instalar hidden>@Icon.Of("download")Instalar app</button>
+    <div class="acct-actions">
+        <a class="acct-link" asp-controller="Conta" asp-action="Perfil">@Icon.Of("user")Conta</a>
+        <form method="post" asp-controller="Conta" asp-action="Logout" data-sair>
+            <button type="submit" class="acct-link danger">@Icon.Of("logout")Sair</button>
+        </form>
+    </div>
+</div>

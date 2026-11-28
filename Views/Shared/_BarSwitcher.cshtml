@@ -1,0 +1,29 @@
+@{
+    var bar = ViewBag.RestauranteAtual as Restaurante;
+    var bares = ViewBag.Restaurantes as List<Restaurante> ?? new List<Restaurante>();
+    var voltar = Context.Request.Path + Context.Request.QueryString;
+}
+<details class="menu-wrap sw">
+    <summary class="sw-btn" aria-label="Trocar de bar">
+        @BarVisual.Logo(Env, bar, "sz-md")
+        <span class="sw-txt"><small>Bar atual</small><b>@bar?.Nome</b></span>
+        @Icon.Of("select", "sw-caret")
+    </summary>
+    <div class="menu sw-menu">
+        <p class="menu-title">Trocar de bar</p>
+        <form method="post" asp-controller="Bar" asp-action="Selecionar">
+            <input type="hidden" name="voltar" value="@voltar" />
+            @foreach (var b in bares)
+            {
+                <button type="submit" name="id" value="@b.Id" class="sw-item @(b.Id == bar?.Id ? "on" : "")" style="--c:@b.Cor">
+                    @BarVisual.Logo(Env, b, "sz-md")
+                    <span class="sw-name">@b.Nome</span>
+                    @if (b.Id == bar?.Id)
+                    {
+                        <span class="sw-check">@Icon.Of("check")</span>
+                    }
+                </button>
+            }
+        </form>
+    </div>
+</details>

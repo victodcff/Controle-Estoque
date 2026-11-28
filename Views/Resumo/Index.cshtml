@@ -1,0 +1,71 @@
+@model ResumoVM
+@{
+    ViewData["Title"] = "Resumo";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+    var max = Model.TopVendidos.Count == 0 ? 1 : Model.TopVendidos.Max(t => t.Saidas);
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Resumo da semana</h1>
+        <p class="sub">@bar.Nome · @Fmt.DiaMes(Model.Inicio) a @Fmt.DiaMes(Model.Fim)</p>
+    </div>
+    <div class="head-tools">
+        <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaAnterior)" aria-label="Semana anterior">@Icon.Of("chevron-left")</a>
+        <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaSeguinte)" aria-label="Próxima semana">@Icon.Of("chevron-right")</a>
+        <a class="btn secondary" asp-action="Historico">@Icon.Of("clock")Histórico</a>
+    </div>
+</div>
+
+<div class="stats">
+    <div class="stat"><small>Abastecimento</small><b>@Fmt.Num(Model.TotalEntradas)</b></div>
+    <div class="stat"><small>Vendidos</small><b>@Fmt.Num(Model.TotalSaidas)</b></div>
+    <div class="stat @(Model.AbaixoMinimo > 0 ? "warn" : "")"><small>Em alerta</small><b>@Model.AbaixoMinimo</b></div>
+</div>
+
+@if (Model.TopVendidos.Count > 0)
+{
+    <section class="panel pad">
+        <h2 class="panel-title">Mais vendidos</h2>
+        @foreach (var t in Model.TopVendidos)
+        {
+            <div class="rank">
+                <span class="rk-name">@t.Nome</span>
+                <div class="rk-bar"><i style="width:@Fmt.In(Math.Round(t.Saidas / max * 100, 1))%"></i></div>
+                <span class="rk-val">@Fmt.Num(t.Saidas) @t.Unidade</span>
+            </div>
+        }
+    </section>
+}
+
+@if (Model.Grupos.Count == 0)
+{
+    <div class="empty card">
+        <div class="empty-icon">@Icon.Of("chart")</div>
+        <h2>Sem dados ainda</h2>
+        <p class="muted">Quando houver produtos e lançamentos, o resumo aparece aqui.</p>
+    </div>
+}
+else
+{
+    @foreach (var g in Model.Grupos)
+    {
+        <section class="panel">
+            <h2 class="grp-title"><span>@g.Categoria</span><small>@g.Linhas.Count</small></h2>
+            <table class="tbl tbl-resumo">
+                <thead><tr><th>Produto</th><th class="c">Abastec.</th><th class="c">Vendidos</th><th class="c">Estoque</th></tr></thead>
+                <tbody>
+                @foreach (var l in g.Linhas)
+                {
+                    <tr>
+                        <td><b>@l.Nome</b></td>
+                        <td class="c">@Fmt.Num(l.Entradas)</td>
+                        <td class="c">@Fmt.Num(l.Saidas)</td>
+                        <td class="c"><span class="lvl @l.Nivel">@Fmt.Num(Math.Max(0, l.Estoque)) @l.Unidade</span></td>
+                    </tr>
+                }
+                </tbody>
+            </table>
+        </section>
+    }
+}

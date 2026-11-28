@@ -1,0 +1,135 @@
+@{
+    var auth = User.Identity?.IsAuthenticated == true;
+    var plain = !auth || ViewData["Plain"] is true;
+    var bar = ViewBag.RestauranteAtual as Restaurante;
+    var ctrl = (ViewContext.RouteData.Values["controller"] as string) ?? "";
+    var cor = bar?.Cor ?? "#eca71c";
+    var sobreCor = Fmt.TextoSobre(cor);
+    var fav = BarVisual.Url(Env, bar, "-32");
+    var favApple = BarVisual.Url(Env, bar, "-apple");
+    bool Ativo(params string[] cs) => cs.Any(c => string.Equals(ctrl, c, StringComparison.OrdinalIgnoreCase));
+}
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f4ef" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="application-name" content="Controle de Estoque" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Estoque" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="format-detection" content="telephone=no" />
+    <title>@ViewData["Title"] · Controle de Estoque</title>
+    <link rel="manifest" href="~/manifest.webmanifest" />
+    @if (fav != null)
+    {
+        <link rel="icon" href="@fav" type="image/png" />
+    }
+    else
+    {
+        <link rel="icon" href="~/icon.svg" type="image/svg+xml" />
+    }
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+        // Aplica o tema antes de desenhar a página (evita piscar). Padrão: o tema do aparelho.
+        (function () {
+            try {
+                var t = localStorage.getItem('tema');
+                if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+                document.documentElement.dataset.theme = t;
+            } catch (e) { }
+        })();
+    </script>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body style="--accent:@cor;--on-accent:@sobreCor">
+@await Html.PartialAsync("_Icons")
+
+<div class="app @(plain ? "plain" : "")">
+    @if (!plain)
+    {
+        <aside class="side">
+            <a class="brand" asp-controller="Estoque" asp-action="Index">
+                <span class="brand-mark">@Icon.Of("stack")</span>
+                <span class="brand-name">Controle de Estoque</span>
+            </a>
+
+            @await Html.PartialAsync("_BarSwitcher")
+
+            <nav class="nav" aria-label="Menu principal">
+                <a class="nav-item @(Ativo("Estoque") ? "on" : "")" asp-controller="Estoque" asp-action="Index" title="Confira e atualize o estoque">@Icon.Of("box")<span class="nav-txt"><b>Estoque</b><small>Confira e atualize o estoque</small></span></a>
+                <a class="nav-item @(Ativo("ListaCompras") ? "on" : "")" asp-controller="ListaCompras" asp-action="Index" title="Monte a lista de compras">@Icon.Of("cart")<span class="nav-txt"><b>Compras</b><small>Monte a lista de compras</small></span></a>
+                <a class="nav-item @(Ativo("Resumo") ? "on" : "")" asp-controller="Resumo" asp-action="Index" title="Veja o que mais saiu">@Icon.Of("chart")<span class="nav-txt"><b>Resumo</b><small>Veja o que mais saiu</small></span></a>
+                <a class="nav-item @(Ativo("Produtos", "Categorias") ? "on" : "")" asp-controller="Produtos" asp-action="Index" title="Produtos e categorias">@Icon.Of("sliders")<span class="nav-txt"><b>Cadastros</b><small>Produtos e categorias</small></span></a>
+            </nav>
+
+            <div class="side-bottom">
+                @await Html.PartialAsync("_ThemeSwitch")
+                @await Html.PartialAsync("_Account")
+            </div>
+        </aside>
+    }
+
+    <div class="main">
+        @if (!plain)
+        {
+            <header class="topbar">
+                @await Html.PartialAsync("_BarSwitcher")
+                <div class="top-actions">
+                    <button type="button" class="icon-btn" data-theme-toggle aria-label="Alternar entre tema claro e escuro">
+                        @Icon.Of("sun", "only-dark")@Icon.Of("moon", "only-light")
+                    </button>
+                    <a class="avatar" asp-controller="Conta" asp-action="Perfil" aria-label="Minha conta">@((User.FindFirst("nome")?.Value ?? "?").Trim().Substring(0, 1).ToUpperInvariant())</a>
+                </div>
+            </header>
+        }
+        else
+        {
+            <div class="plain-tools">
+                <button type="button" class="icon-btn" data-theme-toggle aria-label="Alternar entre tema claro e escuro">
+                    @Icon.Of("sun", "only-dark")@Icon.Of("moon", "only-light")
+                </button>
+            </div>
+        }
+
+        <main class="wrap @(ViewData["Wide"] is true ? "wide" : "")">
+            @if (TempData["ok"] is string ok)
+            {
+                <div class="flash ok">@Icon.Of("check")<span>@ok</span></div>
+            }
+            @if (TempData["erro"] is string erro)
+            {
+                <div class="flash err">@Icon.Of("alert")<span>@erro</span></div>
+            }
+            @RenderBody()
+        </main>
+    </div>
+</div>
+
+
+@if (auth)
+{
+    <dialog id="dlgSair">
+        <div class="sair-ic">@Icon.Of("logout")</div>
+        <h3>Sair da conta?</h3>
+        <p class="muted">Você vai precisar entrar de novo com e-mail e senha para voltar a usar o sistema.</p>
+        <div class="dlg-actions">
+            <button type="button" class="btn ghost" id="sairCancelar">Continuar logado</button>
+            <button type="button" class="btn danger" id="sairOk">Sim, sair</button>
+        </div>
+    </dialog>
+}
+
+@if (auth)
+{
+    <form id="af" hidden>@Html.AntiForgeryToken()</form>
+}
+
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

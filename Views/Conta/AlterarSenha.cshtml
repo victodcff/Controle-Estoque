@@ -1,0 +1,28 @@
+@model AlterarSenhaVM
+@{
+    ViewData["Title"] = "Alterar senha";
+}
+
+<div class="page-head">
+    <div class="titles"><h1>Alterar senha</h1><p class="sub">Use uma senha que só você saiba.</p></div>
+</div>
+
+<form method="post" asp-action="AlterarSenha" class="card form narrow-form">
+    <div asp-validation-summary="ModelOnly" class="flash err"></div>
+
+    <label>Senha atual
+        <span class="input-ic">@Icon.Of("lock")<input asp-for="SenhaAtual" type="password" autocomplete="current-password" /><button type="button" class="eye" data-eye aria-label="Mostrar senha">@Icon.Of("eye", "eye-on")@Icon.Of("eye-off", "eye-off")</button></span>
+        <span asp-validation-for="SenhaAtual" class="field-err"></span>
+    </label>
+    <label>Nova senha
+        <span class="input-ic">@Icon.Of("lock")<input asp-for="NovaSenha" type="password" autocomplete="new-password" /><button type="button" class="eye" data-eye aria-label="Mostrar senha">@Icon.Of("eye", "eye-on")@Icon.Of("eye-off", "eye-off")</button></span>
+        <span asp-validation-for="NovaSenha" class="field-err"></span>
+    </label>
+    <label>Confirmar nova senha
+        <span class="input-ic">@Icon.Of("lock")<input asp-for="Confirmar" type="password" autocomplete="new-password" /><button type="button" class="eye" data-eye aria-label="Mostrar senha">@Icon.Of("eye", "eye-on")@Icon.Of("eye-off", "eye-off")</button></span>
+        <span asp-validation-for="Confirmar" class="field-err"></span>
+    </label>
+
+    <p class="hint">Mínimo de 8 caracteres, com letra maiúscula, minúscula, número e símbolo.</p>
+    <div class="actions"><button type="submit" class="btn primary">Salvar senha</button></div>
+</form>

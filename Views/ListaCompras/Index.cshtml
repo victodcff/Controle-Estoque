@@ -1,0 +1,163 @@
+@model ListaVM
+@{
+    ViewData["Title"] = "Compras";
+    ViewData["Wide"] = true;
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Lista de compras</h1>
+        <p class="sub">@Model.BarNome · <span id="resumoLista">@Model.Total itens · @Model.Comprados comprados</span></p>
+    </div>
+    <div class="head-tools">
+        <div class="status" id="status" data-state="ok"><i class="dot"></i><span id="statusText">Salvo</span></div>
+        <form method="get" class="datepick">
+            <input type="date" name="data" value="@Fmt.Iso(Model.Data)" onchange="this.form.submit()" aria-label="Data da lista" />
+            @if (Model.Data != Model.Hoje)
+            {
+                <a class="btn secondary" href="?data=@Fmt.Iso(Model.Hoje)">Hoje</a>
+            }
+        </form>
+    </div>
+</div>
+
+<div class="progress" aria-hidden="true"><div id="barra" style="width:@(Model.Total == 0 ? 0 : Model.Comprados * 100 / Model.Total)%"></div></div>
+
+<div id="lista"
+     data-lista-id="@Model.ListaId"
+     data-bar="@Model.BarNome"
+     data-data-txt="@Fmt.DiaMes(Model.Data)"
+     data-url-add="@Url.Action("AdicionarItem")"
+     data-url-upd="@Url.Action("AtualizarItem")"
+     data-url-rem="@Url.Action("RemoverItem")"
+     data-url-copy="@Url.Action("CopiarUltima")"
+     data-url-novo="@Url.Action("NovoProduto")">
+
+    <div class="actions-bar">
+        <button type="button" class="btn secondary" id="btnCopiar" title="Copia os itens da última lista">@Icon.Of("undo")Copiar última lista</button>
+        <div class="group">
+            <button type="button" class="btn secondary" id="btnTexto">@Icon.Of("copy")Copiar texto</button>
+            <details class="menu-wrap">
+                <summary class="btn primary">@Icon.Of("download")Exportar @Icon.Of("chevron-down")</summary>
+                <div class="menu right exp">
+                    <label class="check-inline"><input type="checkbox" id="expPend" /> Incluir itens já comprados</label>
+                    <a id="expPdf" data-base="@Url.Action("BaixarPdf", "Relatorios", new { data = Fmt.Iso(Model.Data) })" href="@Url.Action("BaixarPdf", "Relatorios", new { data = Fmt.Iso(Model.Data) })">@Icon.Of("file")Baixar PDF</a>
+                    <a id="expXls" data-base="@Url.Action("BaixarExcel", "Relatorios", new { data = Fmt.Iso(Model.Data) })" href="@Url.Action("BaixarExcel", "Relatorios", new { data = Fmt.Iso(Model.Data) })">@Icon.Of("sheet")Baixar Excel</a>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <div class="lista-grid">
+        <details class="cat-panel" id="catalogo" open>
+            <summary class="cat-head">
+                <span class="cat-title">@Icon.Of("plus")Adicionar à lista</span>
+                @Icon.Of("chevron-down", "caret")
+            </summary>
+            <div class="cat-body">
+                <label class="search big">
+                    @Icon.Of("search")
+                    <input id="catBusca" type="search" placeholder="Buscar ou criar produto" autocomplete="off" aria-label="Buscar produto" />
+                </label>
+
+                <div id="catalogoLista">
+                    @foreach (var g in Model.Produtos.GroupBy(p => p.Categoria))
+                    {
+                        <div class="cat-grp">
+                            <h3>@g.Key</h3>
+                            <div class="chips">
+                                @foreach (var p in g)
+                                {
+                                    <button type="button" class="chip @(p.NaLista > 0 ? "on" : "")" data-id="@p.Id" data-nome="@p.Nome.ToLowerInvariant()" data-passo="@Fmt.In(p.Passo)" data-un="@p.Unidade">
+                                        <span class="chip-nome">@p.Nome</span>
+                                        <span class="chip-q">@(p.NaLista > 0 ? Fmt.Num(p.NaLista) + " " + p.Unidade : "")</span>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <p class="cat-vazio" id="catVazio" @(Model.Produtos.Count > 0 ? "hidden" : "")>
+                    @(Model.Produtos.Count > 0 ? "Nenhum produto com esse nome." : "Nenhum produto cadastrado neste bar ainda.")
+                </p>
+                <button type="button" class="btn secondary block" id="btnNovo">@Icon.Of("plus")<span id="btnNovoTxt">Produto novo</span></button>
+            </div>
+        </details>
+
+        <div class="lista-col">
+            <div id="grupos">
+                @if (Model.Grupos.Count == 0)
+                {
+                    <div class="empty card" id="vazio">
+                        <div class="empty-icon">@Icon.Of("cart")</div>
+                        <h2>Lista vazia</h2>
+                        <p class="muted">Toque nos produtos para incluir, ou copie a última lista.</p>
+                    </div>
+                }
+                @foreach (var g in Model.Grupos)
+                {
+                    <section class="panel cat-lista" data-nome="@g.Categoria">
+                        <h2 class="grp-title"><span>@g.Categoria</span><small>@g.Itens.Count</small></h2>
+                        @foreach (var i in g.Itens)
+                        {
+                            <div class="item @(i.Comprado ? "done" : "")" data-id="@i.ItemId" data-produto="@i.ProdutoId" data-nome="@i.Nome" data-un="@i.Unidade" data-passo="@Fmt.In(i.Passo)">
+                                <label class="check" aria-label="Marcar @i.Nome como comprado">
+                                    <input type="checkbox" class="chk" @(i.Comprado ? "checked" : "") />
+                                    <span class="box">@Icon.Of("check")</span>
+                                </label>
+                                <div class="nm">@i.Nome</div>
+                                <div class="stp sm">
+                                    <button type="button" data-act="menos" aria-label="Diminuir">@Icon.Of("minus")</button>
+                                    <input type="number" inputmode="decimal" step="any" min="0" value="@Fmt.In(i.Quantidade)" aria-label="Quantidade de @i.Nome" />
+                                    <button type="button" data-act="mais" aria-label="Aumentar">@Icon.Of("plus")</button>
+                                </div>
+                                <span class="un">@i.Unidade</span>
+                                <button type="button" class="icon-btn x" data-act="remover" aria-label="Remover @i.Nome">@Icon.Of("x")</button>
+                            </div>
+                        }
+                    </section>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<dialog id="dlgNovo">
+    <form method="dialog" id="formNovo">
+        <h3>Produto novo</h3>
+        <p class="muted">Esse produto ainda não existe neste bar. Complete e ele já entra na lista.</p>
+        <div class="form">
+            <label>Nome <input id="novoNome" maxlength="120" required /></label>
+            <label>Categoria
+                <select id="novoCategoria" required>
+                    <option value="">Escolha…</option>
+                    @foreach (var c in Model.Categorias)
+                    {
+                        <option value="@c.Id">@c.Nome</option>
+                    }
+                </select>
+            </label>
+            <div class="two">
+                <label>Unidade
+                    <select id="novoUnidade">
+                        <option value="0">un</option>
+                        <option value="1">kg</option>
+                        <option value="2">cx</option>
+                        <option value="3">L</option>
+                        <option value="4">pct</option>
+                    </select>
+                </label>
+                <label>Quantidade <input id="novoQtd" type="number" inputmode="decimal" step="any" min="0" value="1" /></label>
+            </div>
+        </div>
+        <div class="dlg-actions">
+            <button type="submit" value="cancel" class="btn ghost" formnovalidate>Cancelar</button>
+            <button type="submit" value="ok" class="btn primary">Cadastrar e adicionar</button>
+        </div>
+    </form>
+</dialog>
+
+@section Scripts {
+    <script src="~/js/lista.js" asp-append-version="true"></script>
+}

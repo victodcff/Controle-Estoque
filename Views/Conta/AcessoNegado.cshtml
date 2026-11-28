@@ -1,0 +1,9 @@
+@{
+    ViewData["Title"] = "Acesso negado";
+}
+<div class="empty card">
+    <div class="empty-icon">@Icon.Of("lock")</div>
+    <h2>Acesso restrito</h2>
+    <p class="muted">Essa área é só para o administrador.</p>
+    <a class="btn secondary" asp-controller="Estoque" asp-action="Index">Voltar ao estoque</a>
+</div>

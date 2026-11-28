@@ -1,0 +1,30 @@
+@{
+    ViewData["Title"] = "Escolher bar";
+    ViewData["Plain"] = true;
+    var bares = ViewBag.Restaurantes as List<Restaurante> ?? new List<Restaurante>();
+    var atual = ViewBag.RestauranteAtual as Restaurante;
+    var nome = (User.FindFirst("nome")?.Value ?? "").Split(' ')[0];
+    string voltar = ViewBag.Voltar as string ?? "";
+}
+
+<section class="pick">
+    <p class="pick-hi">Olá@(string.IsNullOrWhiteSpace(nome) ? "" : ", " + nome)</p>
+    <h1>Qual bar você vai cuidar agora?</h1>
+    <p class="muted">Você pode trocar a qualquer momento pelo menu lateral.</p>
+
+    <form method="post" asp-action="Selecionar" class="pick-grid">
+        <input type="hidden" name="voltar" value="@voltar" />
+        @foreach (var b in bares)
+        {
+            <button type="submit" name="id" value="@b.Id" class="pick-card @(b.Id == atual?.Id && Context.Request.Cookies.ContainsKey("bar") ? "on" : "")" style="--c:@b.Cor;--on-c:@Fmt.TextoSobre(b.Cor)">
+                @BarVisual.Logo(Env, b, "sz-xl")
+                <span class="pick-name">@b.Nome</span>
+                <span class="pick-go">Entrar @Icon.Of("chevron-right")</span>
+            </button>
+        }
+    </form>
+
+    <form method="post" asp-controller="Conta" asp-action="Logout" class="pick-out" data-sair>
+        <button type="submit" class="btn ghost sm">@Icon.Of("logout")Sair da conta</button>
+    </form>
+</section>

@@ -1,0 +1,69 @@
+@model ProdutosVM
+@{
+    ViewData["Title"] = "Cadastros";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Cadastros</h1>
+        <p class="sub">@bar.Nome</p>
+    </div>
+    <a class="btn primary" asp-action="Criar">@Icon.Of("plus")Novo produto</a>
+</div>
+
+<div class="tabs" role="tablist">
+    <a class="on" asp-controller="Produtos" asp-action="Index">Produtos</a>
+    <a asp-controller="Categorias" asp-action="Index">Categorias</a>
+</div>
+
+@if (Model.Produtos.Count == 0)
+{
+    <div class="empty card">
+        <div class="empty-icon">@Icon.Of("tag")</div>
+        <h2>Nenhum produto em @bar.Nome</h2>
+        <p class="muted">Cadastre o primeiro produto. Você pode criar a categoria na mesma tela.</p>
+        <a class="btn primary" asp-action="Criar">@Icon.Of("plus")Novo produto</a>
+    </div>
+}
+else
+{
+    <div class="toolbar">
+        <label class="search">
+            @Icon.Of("search")
+            <input type="search" id="buscaProd" placeholder="Buscar produto" autocomplete="off" aria-label="Buscar produto" />
+        </label>
+        <select id="filtroCat" class="select" aria-label="Filtrar por categoria">
+            <option value="">Todas as categorias</option>
+            @foreach (var c in Model.Categorias)
+            {
+                <option value="@c.Nome.ToLowerInvariant()">@c.Nome</option>
+            }
+        </select>
+        <label class="check-inline"><input type="checkbox" id="mostrarInativos" /> Mostrar inativos</label>
+    </div>
+
+    <div class="panel">
+        <table class="tbl" id="tblProdutos">
+            <thead>
+                <tr><th>Produto</th><th>Categoria</th><th>Unidade</th><th class="acts"><span class="sr">Ações</span></th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Produtos)
+                {
+                    <tr data-nome="@p.Nome.ToLowerInvariant()" data-cat="@p.Categoria.ToLowerInvariant()" data-ativo="@(p.Ativo ? "1" : "0")" class="@(p.Ativo ? "" : "off")" @(p.Ativo ? "" : "hidden")>
+                        <td><b>@p.Nome</b>@if (!p.Ativo) { <span class="tag-pill">inativo</span> }</td>
+                        <td>@p.Categoria</td>
+                        <td>@p.Unidade</td>
+                        <td class="acts"><a class="icon-btn" asp-action="Editar" asp-route-id="@p.Id" aria-label="Editar @p.Nome" title="Editar">@Icon.Of("pencil")</a></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+        <p class="empty-filter" id="semProdutos" hidden>Nenhum produto encontrado.</p>
+    </div>
+}
+
+@section Scripts {
+    <script src="~/js/produtos.js" asp-append-version="true"></script>
+}

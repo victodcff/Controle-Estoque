@@ -1,0 +1,48 @@
+@model RelatoriosVM
+@{
+    ViewData["Title"] = "Relatórios";
+    var bar = (Restaurante)ViewBag.RestauranteAtual;
+}
+
+<div class="page-head">
+    <div class="titles">
+        <h1>Relatórios</h1>
+        <p class="sub">Exporte a lista de compras de @bar.Nome</p>
+    </div>
+</div>
+
+<section class="card report">
+    <div class="report-head">
+        <div class="empty-icon">@Icon.Of("clipboard")</div>
+        <div>
+            <h2>Lista de compras</h2>
+            <p class="muted">Modelo pronto, organizado por categoria, com quadradinho para marcar na hora da compra.</p>
+        </div>
+    </div>
+
+    <form method="get" class="form" id="formRel">
+        <label>Data da lista
+            <input type="date" name="data" value="@Fmt.Iso(Model.Data)" onchange="this.form.action='@Url.Action("Index")';this.form.submit()" />
+        </label>
+        <label class="check-inline"><input type="checkbox" name="pendentes" value="true" /> Somente itens que faltam comprar</label>
+
+        <div class="stats mini">
+            <div class="stat"><small>Itens</small><b>@Model.TotalItens</b></div>
+            <div class="stat"><small>Comprados</small><b>@Model.Comprados</b></div>
+            <div class="stat"><small>Faltam</small><b>@Model.Pendentes</b></div>
+            <div class="stat"><small>Categorias</small><b>@Model.Categorias</b></div>
+        </div>
+
+        @if (Model.TotalItens == 0)
+        {
+            <p class="hint">Esta data não tem itens. Monte a lista em <a asp-controller="ListaCompras" asp-action="Index" asp-route-data="@Fmt.Iso(Model.Data)">Compras</a>.</p>
+        }
+        else
+        {
+            <div class="actions">
+                <button type="submit" class="btn secondary" formaction="@Url.Action("BaixarExcel")">@Icon.Of("sheet")Baixar Excel</button>
+                <button type="submit" class="btn primary" formaction="@Url.Action("BaixarPdf")">@Icon.Of("file")Baixar PDF</button>
+            </div>
+        }
+    </form>
+</section>

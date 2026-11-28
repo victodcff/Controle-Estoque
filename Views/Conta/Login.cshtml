@@ -1,0 +1,34 @@
+@model LoginVM
+@{
+    ViewData["Title"] = "Entrar";
+}
+<div class="login">
+    <div class="login-card">
+        @{ var bares = ViewBag.Restaurantes as List<Restaurante> ?? new List<Restaurante>(); }
+        <div class="logo-stack">
+            @foreach (var b in bares)
+            {
+                @BarVisual.Logo(Env, b, "sz-lg")
+            }
+        </div>
+        <h1>Controle de Estoque</h1>
+        <p class="sub">Entre para cuidar do estoque e das compras.</p>
+
+        <form method="post" asp-action="Login" class="form">
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div asp-validation-summary="ModelOnly" class="flash err"></div>
+
+            <label>E-mail
+                <span class="input-ic">@Icon.Of("mail")<input asp-for="Email" type="email" autocomplete="username" inputmode="email" placeholder="voce@exemplo.com" autofocus /></span>
+                <span asp-validation-for="Email" class="field-err"></span>
+            </label>
+            <label>Senha
+                <span class="input-ic">@Icon.Of("lock")<input asp-for="Senha" type="password" autocomplete="current-password" placeholder="Sua senha" /><button type="button" class="eye" data-eye aria-label="Mostrar senha">@Icon.Of("eye", "eye-on")@Icon.Of("eye-off", "eye-off")</button></span>
+                <span asp-validation-for="Senha" class="field-err"></span>
+            </label>
+            <label class="check-inline"><input asp-for="Lembrar" type="checkbox" /> Manter conectado</label>
+
+            <button type="submit" class="btn primary block">Entrar</button>
+        </form>
+    </div>
+</div>
