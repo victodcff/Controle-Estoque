@@ -86,7 +86,7 @@ wwwroot/        css, js, ícones, manifest e service worker
 
 ## Rodando na sua máquina
 
-Você precisa do **.NET 10 SDK** e de um banco PostgreSQL (o plano gratuito do [Neon](https://neon.tech) serve).
+Você precisa do **.NET 10 SDK** e de um banco PostgreSQL.
 
 ```bash
 git clone https://github.com/victodcff/Controle-Estoque.git
@@ -99,26 +99,6 @@ dotnet user-secrets set "Seed:AdminSenha" "UmaSenhaForte123"
 dotnet run
 ```
 
-As tabelas são criadas na primeira execução. Detalhes em [PASSO-A-PASSO-NEON.md](PASSO-A-PASSO-NEON.md).
-
-## Variáveis de ambiente
-
-| Chave | Para que serve |
-|---|---|
-| `ASPNETCORE_ENVIRONMENT` | `Production` em produção |
-| `DATABASE_URL` | String de conexão do PostgreSQL (aceita o formato `postgresql://`) |
-| `Seed__AdminEmail` | E-mail do administrador |
-| `Seed__AdminSenha` | Senha do administrador (mínimo 8 caracteres, com letras e números) |
-| `Seed__Admin2Email` | Segundo acesso, opcional |
-| `Seed__Admin2Senha` | Senha do segundo acesso, opcional |
-| `Seed__RedefinirSenha` | `true` apenas para forçar a senha das chaves; depois volte para `false` |
-
-Em produção não existe senha padrão: os acessos só são criados a partir dessas chaves.
-
-## Publicação
-
-O projeto tem `Dockerfile` pronto. O passo a passo para colocar no ar com **GitHub + Render + Neon** está em [PUBLICAR-NO-RENDER.md](PUBLICAR-NO-RENDER.md).
-
 ## Segurança
 
 - Senhas com hash (Identity) e bloqueio temporário após 5 tentativas erradas
@@ -126,10 +106,6 @@ O projeto tem `Dockerfile` pronto. O passo a passo para colocar no ar com **GitH
 - Proteção contra falsificação de requisições (antiforgery) em todos os envios
 - Chaves de sessão guardadas no banco, então o login sobrevive a novos deploys
 - Nenhuma senha ou string de conexão no código: tudo vem de variáveis de ambiente
-
-## Histórico de mudanças
-
-As notas de cada versão estão em [NOTAS-DE-VERSAO.md](NOTAS-DE-VERSAO.md).
 
 ---
 
