@@ -1,83 +1,119 @@
+<div align="center">
+
+<img src="wwwroot/icon-192.png" width="96" alt="Controle de Estoque" />
+
 # Controle de Estoque
 
-Painel de **estoque e lista de compras** para os bares **Tô chegando** e **Oh di casa**.
-ASP.NET Core MVC (.NET 10) + Identity + EF Core + PostgreSQL (Neon).
+**Estoque e lista de compras para bares e restaurantes.**<br/>
+Rápido no celular, bonito no tablet, simples de usar no meio do movimento.
 
-Para colocar o banco no ar, siga o **PASSO-A-PASSO-NEON.md**.
+<br/>
 
-## O que tem
+![.NET](https://img.shields.io/badge/.NET_10-512BD4?style=for-the-badge&logo=dotnet&logoColor=white)
+![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core_MVC-5C2D91?style=for-the-badge&logo=dotnet&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
+![Neon](https://img.shields.io/badge/Neon-00E599?style=for-the-badge&logo=neon&logoColor=black)
+![Render](https://img.shields.io/badge/Render-46E3B7?style=for-the-badge&logo=render&logoColor=black)
+![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
 
-- **Modo claro e escuro** (segue o aparelho; botão no topo).
+</div>
 
-- **Seletor de bar** no topo: cada bar tem seus próprios produtos, lançamentos e listas.
-- **Estoque** (tela principal, no estilo do app atual): abas por dia, categorias, botões grandes de **Abastecimento** e **Vendidos**, busca, salvamento automático e indicador de sincronização.
-- **Contagem de estoque:** toque no número do estoque e informe quanto tem agora. O sistema grava o ajuste.
-- **Alerta de mínimo:** produtos no mínimo ou zerados ficam destacados.
-- **Lista de compras** por categoria: painel ao lado com os produtos (toque para incluir, toque de novo para somar), criar produto na hora, copiar a última lista, copiar como texto e **exportar em PDF ou Excel** (com opção de só o que falta comprar).
-- **Resumo semanal** (entradas, vendidos, mais vendidos, itens em alerta) e **histórico** de lançamentos com o usuário que fez.
-- **Cadastros**: cadastro, categorias, unidade (un/kg/cx/L/pct), mínimo e ideal.
-- **Login com Identity:** todos os usuários têm acesso completo (perfil único). Senha com hash, bloqueio após 5 tentativas, troca de senha e **nome de exibição editável** em *Minha conta*.
-- **Escolha do bar:** depois do login aparece uma tela com as logos dos dois bares; depois dá para trocar pelo seletor no menu lateral.
-- **PWA:** dá para instalar no tablet pela opção "Adicionar à tela inicial".
+---
+
+## Sobre
+
+O **Controle de Estoque** troca o caderninho e as planilhas por um painel único, pensado para quem toca um bar: lançar o que chegou, o que saiu, ver o que está acabando e montar a lista de compras em poucos toques.
+
+Cada bar tem seus próprios produtos, lançamentos e listas, e dá para alternar entre eles com um toque. O visual muda de cor conforme o bar selecionado.
+
+## Destaques
+
+| | |
+|---|---|
+| **Estoque do dia** | Navegação por semana, produtos agrupados por categoria e botões grandes de **Abastecimento** e **Vendidos**. Tudo salva sozinho. |
+| **Contagem rápida** | Toque no número do estoque, informe quanto tem de verdade e o sistema ajusta o saldo. |
+| **Aviso de venda sem estoque** | Ao vender mais do que existe, aparece um aviso com a opção de lançar o abastecimento na hora. A venda nunca é bloqueada. |
+| **Alertas de mínimo** | Produtos baixos, zerados ou com venda além do estoque ficam destacados, com filtro **Em alerta**. |
+| **Lista de compras** | Painel de produtos por toque, quantidade com + e −, criação de produto na hora, cópia da última lista e checkbox de comprado. |
+| **PDF e Excel** | A lista sai pronta para levar ao mercado, com a logo do bar. Por padrão só o que falta comprar. |
+| **Resumo semanal** | Total abastecido, vendido, mais vendidos e itens em alerta, mais um histórico de quem lançou o quê. |
+| **Cadastros** | Produtos, categorias, unidades (un, kg, cx, L, pct), estoque mínimo e ideal. |
+| **Claro e escuro** | Duas paletas, com troca em um toque e memória da escolha. |
+| **App instalável (PWA)** | Instala no celular ou tablet, abre em tela cheia e avisa quando está sem conexão. |
 
 ## Como o estoque é calculado
 
-`estoque = abastecimentos + ajustes de contagem − vendidos`
+```
+estoque = abastecimentos + ajustes de contagem − vendidos
+```
 
-Na primeira vez, faça uma **contagem** de cada produto para informar o que já existe.
+Quando o saldo fica abaixo de zero, a tela mostra **0** com a etiqueta **Faltou N**. Uma contagem acerta o saldo e tira o alerta.
+
+## Telas
+
+<table>
+  <tr>
+    <td width="50%"><b>Estoque</b><br/>Abastecimento, vendidos, contagem e alertas.<br/><img src="docs/telas/estoque.png" alt="Tela de estoque" /></td>
+    <td width="50%"><b>Lista de compras</b><br/>Painel de produtos por toque e itens marcados como comprados.<br/><img src="docs/telas/compras.png" alt="Tela de lista de compras" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><b>Resumo da semana</b><br/>Mais vendidos, totais e itens em alerta.<br/><img src="docs/telas/resumo.png" alt="Tela de resumo" /></td>
+    <td width="50%"><b>Cadastros</b><br/>Produtos e categorias.<br/><img src="docs/telas/cadastros.png" alt="Tela de cadastros" /></td>
+  </tr>
+  <tr>
+    <td width="50%"><b>Escolher bar</b><br/>Cada bar com a sua logo e a sua cor.<br/><img src="docs/telas/escolher-bar.png" alt="Tela de escolha do bar" /></td>
+    <td width="50%"><b>Entrar</b><br/>Login com e-mail e senha.<br/><img src="docs/telas/login.png" alt="Tela de login" /></td>
+  </tr>
+</table>
+
+## Tecnologias
+
+- **ASP.NET Core MVC** (.NET 10), com Razor, JavaScript puro e CSS próprio, sem framework de interface
+- **ASP.NET Core Identity** para login, senha com hash e bloqueio após tentativas erradas
+- **Entity Framework Core** com **PostgreSQL** (hospedado no **Neon**)
+- **QuestPDF** para o PDF e **ClosedXML** para o Excel
+- **Docker** e **Render** para a hospedagem
+- **PWA** com manifest, service worker e tela offline
 
 ## Estrutura
 
 ```
-Controllers/   Estoque, ListaCompras, Produtos, Resumo, Conta, Bar
-Models/        um arquivo por modelo
-ViewModels/    um arquivo por view model
-Requests/      corpos das chamadas JSON
-Relatorios/    PDF (QuestPDF) e Excel (ClosedXML) da lista de compras
-Data/          AppDbContext e DbSeeder (bares e usuários (sem produtos de exemplo))
-Services/      ConnectionStringHelper (aceita a URL do Neon), formatação, cálculo de estoque
-Views/         telas Razor
-wwwroot/       css, js, manifest, service worker, ícones
-Dockerfile     para hospedar
+Controllers/    Estoque, ListaCompras, Produtos, Categorias, Resumo, Conta, Bar, Relatorios
+Models/         entidades do banco
+ViewModels/     modelos das telas
+Requests/       corpos das chamadas JSON
+Relatorios/     geração do PDF e do Excel
+Data/           contexto do banco e criação dos dados iniciais
+Services/       cálculo de estoque, formatação, ícones, conexão
+Views/          telas Razor
+wwwroot/        css, js, ícones, manifest e service worker
 ```
 
-## Rodar local
+## Rodando na sua máquina
 
-```
-dotnet user-secrets set "ConnectionStrings:Default" "<string do Neon>"
-dotnet ef migrations add Inicial
-dotnet ef database update
+Você precisa do **.NET 10 SDK** e de um banco PostgreSQL.
+
+```bash
+git clone https://github.com/victodcff/Controle-Estoque.git
+cd Controle-Estoque
+
+dotnet user-secrets set "ConnectionStrings:Default" "Host=...;Database=...;Username=...;Password=...;SSL Mode=Require"
+dotnet user-secrets set "Seed:AdminEmail" "voce@exemplo.com"
+dotnet user-secrets set "Seed:AdminSenha" "UmaSenhaForte123"
+
 dotnet run
 ```
 
-Login de desenvolvimento: `admin@painel.local` / `Trocar@123` (somente em `appsettings.Development.json`).
+## Segurança
 
-## Decisões que você pode mudar
+- Senhas com hash (Identity) e bloqueio temporário após 5 tentativas erradas
+- Todas as telas exigem login
+- Proteção contra falsificação de requisições (antiforgery) em todos os envios
+- Chaves de sessão guardadas no banco, então o login sobrevive a novos deploys
+- Nenhuma senha ou string de conexão no código: tudo vem de variáveis de ambiente
 
-- **Semana:** as abas mostram segunda a domingo. Se o bar fecha na segunda, dá para esconder esse dia em `Views/Estoque/Index.cshtml`.
-- **Categorias** são compartilhadas entre os dois bares; os **produtos** são separados.
-- **Sugestão de compra:** para cada produto no mínimo ou abaixo, sugere `ideal − estoque` (se o ideal for 0, usa o dobro do mínimo).
-- **Fuso:** datas usam UTC−3 fixo (Fortaleza/Brasília, sem horário de verão).
+---
 
-## Ideias para depois
-
-Fornecedores e preços, custo por semana, exportar para planilha, usuário preso a um bar, aviso de produto parado.
-
-
-## Logos dos bares
-
-Ficam em `wwwroot/img/bares/` com o nome do bar em minúsculas e sem acento (`to-chegando.png`, `oh-di-casa.png`). O favicon da aba muda conforme o bar (`*-32.png`, `*-apple.png`). Para trocar uma logo, substitua o arquivo.
-
-## Atualização 6
-- PDF da lista de compras refeito no estilo limpo: faixa fina na cor do bar, logo ao lado do nome, data e hora de emissão à direita. Item marcado fica com a linha inteira riscada (nome, quantidade e unidade). Na lista da tela também.
-- Estoque: ao lançar "Vendidos" acima do que existe, aparece um aviso com opções de abastecer e vender, vender mesmo assim ou cancelar. Nunca bloqueia a venda.
-
-## Atualização 7
-- Exportar PDF/Excel: por padrão só sai o que falta comprar; "Incluir itens já comprados" mostra tudo (riscado).
-- Categorias: criar e editar abrem um cartão pequeno (nome + Criar/Cancelar). Excluir com produtos avisa e oferece "Ir para os produtos" ou "Excluir mesmo assim" (produtos vão para "Sem categoria").
-- Formulário de produto centralizado.
-- PWA completo: manifest com ícones normais e maskable, atalhos (Estoque, Compras), service worker com cache de estáticos e tela offline, botão "Instalar app" na conta (aparece quando o navegador permite). Exige HTTPS (Render/Vercel já têm).
-
-## Atualização 8
-- Excluir categoria "mesmo assim" agora apaga também os produtos dela (com lançamentos e itens de lista).
-- Guia novo: PUBLICAR-NO-RENDER.md.
+<div align="center">
+<sub>Feito para o balcão: poucos toques, resposta rápida e nada que atrapalhe a noite.</sub>
+</div>
