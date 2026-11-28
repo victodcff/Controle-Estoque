@@ -53,7 +53,7 @@ Quando o saldo fica abaixo de zero, a tela mostra **0** com a etiqueta **Faltou 
 
 | Tela | Para que serve |
 |---|---|
-| **Entrar** | Login com e-mail e senha, com olhinho para conferir o que foi digitado. |
+| **Entrar** | Login com e-mail e senha. |
 | **Escolher bar** | Tela com as logos dos bares, exibida depois do login. |
 | **Estoque** | Lançar abastecimento e vendidos, contar o estoque e ver os alertas. |
 | **Compras** | Montar a lista do dia, marcar o que foi comprado e exportar. |
