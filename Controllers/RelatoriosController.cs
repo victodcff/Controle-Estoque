@@ -10,10 +10,38 @@ namespace PainelBotecos.Controllers;
 public class RelatoriosController : BaseController
 {
     private readonly ListaComprasRelatorioService _lista;
+    private readonly ConferenciaEstoqueService _conferencia;
 
-    public RelatoriosController(AppDbContext db, ListaComprasRelatorioService lista) : base(db)
+    public RelatoriosController(AppDbContext db, ListaComprasRelatorioService lista, ConferenciaEstoqueService conferencia) : base(db)
     {
         _lista = lista;
+        _conferencia = conferencia;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EstoquePdf(DateOnly data)
+    {
+        var dados = await _conferencia.MontarAsync(RestauranteId, data, NomeUsuario);
+        if (dados.TotalProdutos == 0) return VazioEstoque(data);
+
+        return File(ConferenciaEstoquePdf.Gerar(dados), "application/pdf", $"estoque-{Fmt.Slug(dados.BarNome)}-{Fmt.Iso(data)}.pdf");
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> EstoqueExcel(DateOnly data)
+    {
+        var dados = await _conferencia.MontarAsync(RestauranteId, data, NomeUsuario);
+        if (dados.TotalProdutos == 0) return VazioEstoque(data);
+
+        return File(ConferenciaEstoqueExcel.Gerar(dados),
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            $"estoque-{Fmt.Slug(dados.BarNome)}-{Fmt.Iso(data)}.xlsx");
+    }
+
+    private IActionResult VazioEstoque(DateOnly data)
+    {
+        TempData["erro"] = "Não há produtos cadastrados para exportar.";
+        return RedirectToAction("Index", "Estoque", new { data = Fmt.Iso(data) });
     }
 
     [HttpGet]

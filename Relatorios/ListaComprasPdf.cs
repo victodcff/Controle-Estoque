@@ -158,11 +158,11 @@ public static class ListaComprasPdf
         c.BorderBottom(0.6f).BorderColor(Linha).PaddingVertical(7).PaddingRight(6);
 
     /// <summary>Garante um #rrggbb válido.</summary>
-    static string Hex(string? c) =>
+    internal static string Hex(string? c) =>
         !string.IsNullOrWhiteSpace(c) && c.Length == 7 && c[0] == '#' ? c : "#eca71c";
 
     /// <summary>Mistura a cor com branco (fator 0..1 = quanto de branco).</summary>
-    static string Misturar(string hex, float branco)
+    internal static string Misturar(string hex, float branco)
     {
         int Canal(int i) => Convert.ToInt32(hex.Substring(1 + i * 2, 2), 16);
         int M(int v) => (int)Math.Round(v + (255 - v) * branco);

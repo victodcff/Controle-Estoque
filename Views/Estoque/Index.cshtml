@@ -9,7 +9,19 @@
         <h1>Estoque</h1>
         <p class="sub">@bar.Nome · @Fmt.DiaSemanaLongo(Model.Data), @Fmt.DataCompleta(Model.Data)</p>
     </div>
-    <div class="status" id="status" data-state="ok"><i class="dot"></i><span id="statusText">Salvo</span></div>
+    <div class="head-tools">
+        <div class="status" id="status" data-state="ok"><i class="dot"></i><span id="statusText">Salvo</span></div>
+        @if (Model.TotalProdutos > 0)
+        {
+            <details class="menu-wrap">
+                <summary class="btn secondary">@Icon.Of("download")Exportar @Icon.Of("chevron-down")</summary>
+                <div class="menu right exp">
+                    <a href="@Url.Action("EstoquePdf", "Relatorios", new { data = Fmt.Iso(Model.Data) })">@Icon.Of("file")Baixar PDF</a>
+                    <a href="@Url.Action("EstoqueExcel", "Relatorios", new { data = Fmt.Iso(Model.Data) })">@Icon.Of("sheet")Baixar Excel</a>
+                </div>
+            </details>
+        }
+    </div>
 </div>
 
 <div class="weekbar">

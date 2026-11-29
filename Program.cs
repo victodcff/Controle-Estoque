@@ -59,6 +59,7 @@ builder.Services.AddAuthorizationBuilder()
 builder.Services.AddAntiforgery(o => o.HeaderName = "RequestVerificationToken");
 
 builder.Services.AddScoped<ListaComprasRelatorioService>();
+builder.Services.AddScoped<ConferenciaEstoqueService>();
 
 builder.Services.AddControllersWithViews(o =>
     o.Filters.Add(new AutoValidateAntiforgeryTokenAttribute()));
