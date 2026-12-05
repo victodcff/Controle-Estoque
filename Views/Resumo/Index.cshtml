@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Resumo";
     var bar = (Restaurante)ViewBag.RestauranteAtual;
+    var hoje = DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
     var max = Model.TopVendidos.Count == 0 ? 1 : Model.TopVendidos.Max(t => t.Saidas);
 }
 
@@ -13,9 +14,18 @@
     <div class="head-tools">
         <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaAnterior)" aria-label="Semana anterior">@Icon.Of("chevron-left")</a>
         <a class="icon-btn" href="?data=@Fmt.Iso(Model.SemanaSeguinte)" aria-label="Próxima semana">@Icon.Of("chevron-right")</a>
+        <a class="btn primary" href="@Url.Action("SemanalPdf", "Relatorios", new { data = Fmt.Iso(Model.Inicio) })">@Icon.Of("file")Relatório PDF</a>
         <a class="btn secondary" asp-action="Historico">@Icon.Of("clock")Histórico</a>
     </div>
 </div>
+
+@if (hoje.DayOfWeek == DayOfWeek.Sunday && hoje >= Model.Inicio && hoje <= Model.Fim)
+{
+    <div class="aviso-domingo">
+        Hoje é domingo, dia de fechar a semana. Baixe o relatório com as movimentações da semana.
+        <a class="btn primary sm" href="@Url.Action("SemanalPdf", "Relatorios", new { data = Fmt.Iso(Model.Inicio) })">Baixar PDF</a>
+    </div>
+}
 
 <div class="stats">
     <div class="stat"><small>Abastecimento</small><b>@Fmt.Num(Model.TotalEntradas)</b></div>

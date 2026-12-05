@@ -28,6 +28,21 @@ public class RelatoriosController : BaseController
     }
 
     [HttpGet]
+    public async Task<IActionResult> SemanalPdf(DateOnly data)
+    {
+        var inicio = data.AddDays(-(((int)data.DayOfWeek + 6) % 7));
+        var fim = inicio.AddDays(6);
+        var dados = await _conferencia.MontarAsync(RestauranteId, inicio, NomeUsuario, fim);
+        if (dados.TotalProdutos == 0)
+        {
+            TempData["erro"] = "Não há produtos cadastrados para exportar.";
+            return RedirectToAction("Index", "Resumo", new { data = Fmt.Iso(data) });
+        }
+
+        return File(ConferenciaEstoquePdf.Gerar(dados), "application/pdf", $"relatorio-semanal-{Fmt.Slug(dados.BarNome)}-{Fmt.Iso(inicio)}.pdf");
+    }
+
+    [HttpGet]
     public async Task<IActionResult> EstoqueExcel(DateOnly data)
     {
         var dados = await _conferencia.MontarAsync(RestauranteId, data, NomeUsuario);

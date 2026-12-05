@@ -11,8 +11,9 @@ public class ConferenciaEstoqueService
     private readonly IWebHostEnvironment _env;
     public ConferenciaEstoqueService(AppDbContext db, IWebHostEnvironment env) { _db = db; _env = env; }
 
-    public async Task<ConferenciaEstoque> MontarAsync(int restauranteId, DateOnly data, string geradoPor)
+    public async Task<ConferenciaEstoque> MontarAsync(int restauranteId, DateOnly data, string geradoPor, DateOnly? fim = null)
     {
+        var ate = fim ?? data;
         var bar = await _db.Restaurantes.AsNoTracking().FirstAsync(r => r.Id == restauranteId);
 
         var produtos = await _db.Produtos.AsNoTracking()
@@ -22,7 +23,7 @@ public class ConferenciaEstoqueService
             .ToListAsync();
 
         var movs = await _db.Movimentos.AsNoTracking()
-            .Where(m => m.Produto!.RestauranteId == restauranteId && m.Data <= data)
+            .Where(m => m.Produto!.RestauranteId == restauranteId && m.Data <= ate)
             .ToListAsync();
         var porProduto = movs.ToLookup(m => m.ProdutoId);
 
@@ -31,7 +32,7 @@ public class ConferenciaEstoqueService
         var linhas = produtos.Select(p =>
         {
             var todos = porProduto[p.Id].ToList();
-            var dia = todos.Where(m => m.Data == data).ToList();
+            var dia = todos.Where(m => m.Data >= data && m.Data <= ate).ToList();
 
             var entrada = Soma(dia, TipoMovimento.Entrada);
             var saida = Soma(dia, TipoMovimento.Saida);
@@ -63,9 +64,16 @@ public class ConferenciaEstoqueService
             Cor = string.IsNullOrWhiteSpace(bar.Cor) ? "#eca71c" : bar.Cor,
             Logo = logo,
             Data = data,
+            Fim = fim,
             GeradoPor = geradoPor,
             Grupos = linhas.GroupBy(x => x.Categoria)
                 .Select(g => new ConferenciaGrupo { Categoria = g.Key, Linhas = g.Select(x => x.Linha).ToList() })
+                .ToList(),
+            MaisVendidos = fim == null ? new() : linhas
+                .Where(x => x.Linha.Saida > 0)
+                .OrderByDescending(x => x.Linha.Saida)
+                .Take(5)
+                .Select(x => new ConferenciaTop { Produto = x.Linha.Produto, Unidade = x.Linha.Unidade, Quantidade = x.Linha.Saida })
                 .ToList()
         };
     }

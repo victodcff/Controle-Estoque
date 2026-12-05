@@ -40,15 +40,23 @@ public static class ConferenciaEstoquePdf
 
                         row.RelativeItem().PaddingLeft(d.Logo != null ? 14 : 0).Column(c =>
                         {
-                            c.Item().Text("CONFERÊNCIA DE ESTOQUE").FontSize(9).Bold().FontColor(Apagado).LetterSpacing(0.14f);
+                            c.Item().Text(d.Semanal ? "RELATÓRIO SEMANAL DE MOVIMENTAÇÕES" : "CONFERÊNCIA DE ESTOQUE").FontSize(9).Bold().FontColor(Apagado).LetterSpacing(0.14f);
                             c.Item().Text(d.BarNome).FontSize(26).Bold();
                             c.Item().PaddingTop(2).Text(resumo).FontSize(10).FontColor(Apagado);
                         });
 
                         row.ConstantItem(150).Column(c =>
                         {
-                            c.Item().AlignRight().Text(Fmt.DataCompleta(d.Data)).FontSize(16).Bold();
-                            c.Item().AlignRight().Text(Fmt.DiaSemanaLongo(d.Data)).FontColor(Apagado);
+                            if (d.Fim is DateOnly fim)
+                            {
+                                c.Item().AlignRight().Text($"{Fmt.DiaMes(d.Data)} a {Fmt.DiaMes(fim)}").FontSize(16).Bold();
+                                c.Item().AlignRight().Text($"Semana de {d.Data:yyyy}").FontColor(Apagado);
+                            }
+                            else
+                            {
+                                c.Item().AlignRight().Text(Fmt.DataCompleta(d.Data)).FontSize(16).Bold();
+                                c.Item().AlignRight().Text(Fmt.DiaSemanaLongo(d.Data)).FontColor(Apagado);
+                            }
                             c.Item().AlignRight().PaddingTop(2).Text($"Emitida às {d.GeradoEm:HH:mm}").FontSize(9).FontColor(Apagado);
                         });
                     });
@@ -56,7 +64,25 @@ public static class ConferenciaEstoquePdf
                     col.Item().PaddingTop(14).LineHorizontal(0.8f).LineColor(Linha);
                 });
 
-                page.Content().PaddingTop(12).Table(tabela =>
+                page.Content().PaddingTop(12).Column(conteudo =>
+                {
+                    if (d.MaisVendidos.Count > 0)
+                    {
+                        conteudo.Item().PaddingBottom(4).ShowEntire().Column(top =>
+                        {
+                            top.Item().PaddingBottom(4).Text("MAIS VENDIDOS DA SEMANA").FontSize(9).Bold().FontColor(Apagado).LetterSpacing(0.12f);
+                            var n = 1;
+                            foreach (var t in d.MaisVendidos)
+                                top.Item().PaddingVertical(2).Text(x =>
+                                {
+                                    x.Span($"{n++}.  ").FontColor(Apagado);
+                                    x.Span(t.Produto).Bold();
+                                    x.Span($"   {Fmt.Num(t.Quantidade)} {t.Unidade}").FontColor(Apagado);
+                                });
+                        });
+                    }
+
+                    conteudo.Item().Table(tabela =>
                 {
                     tabela.ColumnsDefinition(c =>
                     {
@@ -97,6 +123,7 @@ public static class ConferenciaEstoquePdf
                             if (l.EmAlerta) sobra.FontColor(Alerta);
                         }
                     }
+                });
                 });
 
                 page.Footer().Column(f =>

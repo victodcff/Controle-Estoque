@@ -505,3 +505,5 @@ dialog p { margin: 0 0 8px; }
 
 .aviso-inline { padding: 10px 12px; border-radius: 10px; background: var(--bad-bg); color: var(--bad); font-size: .88rem; font-weight: 600; }
 .prod:has(.stock.vazio .tag:not(:empty)) { box-shadow: inset 3px 0 0 var(--bad); }
+
+.aviso-domingo { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 12px 14px; margin-bottom: 16px; border-radius: 12px; background: var(--accent-soft, var(--surface)); border: 1px solid var(--accent); font-weight: 600; }
