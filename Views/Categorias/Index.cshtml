@@ -2,6 +2,7 @@
 @{
     ViewData["Title"] = "Categorias";
     var bar = (Restaurante)ViewBag.RestauranteAtual;
+    var restrito = (bool)(ViewBag.Restrito ?? false);
 }
 
 <div class="page-head">
@@ -30,12 +31,15 @@
         <article class="tile" data-id="@c.Id" data-nome="@c.Nome" data-total="@c.ProdutosTotal">
             <header class="tile-top">
                 <span class="tile-n">@((i + 1).ToString("00"))</span>
+                @if (!restrito)
+                {
                 <div class="tile-move">
                     <form method="post" asp-action="Mover"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direcao" value="-1" />
                         <button type="submit" class="icon-btn sm" aria-label="Mover @c.Nome para antes" title="Mover para antes" disabled="@(i == 0)">@Icon.Of("chevron-left")</button></form>
                     <form method="post" asp-action="Mover"><input type="hidden" name="id" value="@c.Id" /><input type="hidden" name="direcao" value="1" />
                         <button type="submit" class="icon-btn sm" aria-label="Mover @c.Nome para depois" title="Mover para depois" disabled="@(i == Model.Count - 1)">@Icon.Of("chevron-right")</button></form>
                 </div>
+                }
             </header>
 
             <div class="tile-view">
@@ -43,10 +47,13 @@
                 <p class="tile-meta">@c.Produtos @(c.Produtos == 1 ? "produto" : "produtos") em @bar.Nome</p>
             </div>
 
+            @if (!restrito)
+            {
             <footer class="tile-foot">
                 <button type="button" class="tile-act" data-act="editar">@Icon.Of("pencil")Editar</button>
                 <button type="button" class="tile-act danger" data-act="excluir">@Icon.Of("trash")Excluir</button>
             </footer>
+            }
         </article>
     }
 </div>

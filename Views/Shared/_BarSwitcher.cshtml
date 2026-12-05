@@ -3,6 +3,15 @@
     var bares = ViewBag.Restaurantes as List<Restaurante> ?? new List<Restaurante>();
     var voltar = Context.Request.Path + Context.Request.QueryString;
 }
+@if (bares.Count <= 1)
+{
+    <div class="sw-btn" style="cursor: default">
+        @BarVisual.Logo(Env, bar, "sz-md")
+        <span class="sw-txt"><small>Bar atual</small><b>@bar?.Nome</b></span>
+    </div>
+}
+else
+{
 <details class="menu-wrap sw">
     <summary class="sw-btn" aria-label="Trocar de bar">
         @BarVisual.Logo(Env, bar, "sz-md")
@@ -27,3 +36,4 @@
         </form>
     </div>
 </details>
+}

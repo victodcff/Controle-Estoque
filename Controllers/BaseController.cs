@@ -24,6 +24,9 @@ public abstract class BaseController : Controller
     /// <summary>Data de hoje em Fortaleza (UTC-3, sem horário de verão).</summary>
     protected static DateOnly Hoje => DateOnly.FromDateTime(DateTime.UtcNow.AddHours(-3));
 
+    /// <summary>Usuário do Tô chegando: só enxerga esse bar e não mexe em categorias existentes.</summary>
+    protected bool Restrito => User.IsInRole(DbSeeder.ToChegandoRole) && !User.IsInRole("Admin");
+
     protected string? UsuarioId => User.FindFirstValue(ClaimTypes.NameIdentifier);
     protected string NomeUsuario => User.FindFirstValue("nome") ?? User.Identity?.Name ?? "";
 
@@ -38,6 +41,17 @@ public abstract class BaseController : Controller
                 return;
             }
 
+            if (Restrito)
+            {
+                var so = bares.Where(b => b.Nome == "Tô chegando").ToList();
+                if (so.Count == 0)
+                {
+                    context.Result = Content("O bar Tô chegando não foi encontrado.");
+                    return;
+                }
+                bares = so;
+            }
+
             int.TryParse(Request.Cookies[CookieBar], out var id);
             var atual = bares.FirstOrDefault(b => b.Id == id) ?? bares[0];
 
@@ -45,6 +59,7 @@ public abstract class BaseController : Controller
             RestauranteAtual = atual;
             ViewBag.Restaurantes = bares;
             ViewBag.RestauranteAtual = atual;
+            ViewBag.Restrito = Restrito;
         }
 
         await next();

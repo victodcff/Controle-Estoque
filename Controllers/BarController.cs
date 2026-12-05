@@ -13,6 +13,7 @@ public class BarController : BaseController
     [HttpGet]
     public IActionResult Escolher(string? voltar)
     {
+        if (Restrito) return RedirectToAction("Index", "Estoque");
         ViewBag.Voltar = voltar;
         return View();
     }
@@ -20,6 +21,8 @@ public class BarController : BaseController
     [HttpPost]
     public IActionResult Selecionar(int id, string? voltar)
     {
+        if (Restrito) return RedirectToAction("Index", "Estoque");
+
         Response.Cookies.Append(CookieBar, id.ToString(), new CookieOptions
         {
             Expires = DateTimeOffset.UtcNow.AddYears(1),

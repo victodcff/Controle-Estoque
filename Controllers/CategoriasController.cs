@@ -57,6 +57,7 @@ public class CategoriasController : BaseController
     [HttpPost]
     public async Task<IActionResult> Renomear(int id, string nome)
     {
+        if (Restrito) return Forbid();
         nome = (nome ?? "").Trim();
         var c = await Db.Categorias.FirstOrDefaultAsync(x => x.Id == id);
         if (c == null) return NotFound();
@@ -79,6 +80,7 @@ public class CategoriasController : BaseController
     [HttpPost]
     public async Task<IActionResult> Excluir(int id, bool forcar = false)
     {
+        if (Restrito) return Forbid();
         var c = await Db.Categorias.FirstOrDefaultAsync(x => x.Id == id);
         if (c == null) return NotFound();
 
@@ -108,6 +110,7 @@ public class CategoriasController : BaseController
     [HttpPost]
     public async Task<IActionResult> Mover(int id, int direcao)
     {
+        if (Restrito) return Forbid();
         var lista = await Db.Categorias.OrderBy(c => c.Ordem).ThenBy(c => c.Nome).ToListAsync();
         for (var i = 0; i < lista.Count; i++) lista[i].Ordem = i + 1;
 

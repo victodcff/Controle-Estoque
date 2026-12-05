@@ -28,7 +28,7 @@ public static class DbSeeder
             await db.Database.EnsureCreatedAsync();
         }
 
-        foreach (var r in new[] { "Admin" })
+        foreach (var r in new[] { "Admin", ToChegandoRole })
             if (!await roles.RoleExistsAsync(r))
                 await roles.CreateAsync(new IdentityRole(r));
 
@@ -54,19 +54,21 @@ public static class DbSeeder
         // - e-mail novo na chave: se só existir um usuário "antigo" que não está nas chaves, ele é renomeado;
         //   senão, um usuário novo é criado.
         // - senha: só é redefinida pela chave quando Seed__RedefinirSenha = true (depois volte para false).
-        var emails = new[] { cfg["Seed:AdminEmail"], cfg["Seed:Admin2Email"] }
+        var emails = new[] { cfg["Seed:AdminEmail"], cfg["Seed:Admin2Email"], cfg["Seed:ToChegandoEmail"] }
             .Where(e => !string.IsNullOrWhiteSpace(e)).Select(e => e!.Trim().ToLowerInvariant()).ToHashSet();
         var redefinir = cfg.GetValue<bool>("Seed:RedefinirSenha");
 
-        await Sincronizar(users, log, emails, cfg["Seed:AdminEmail"], cfg["Seed:AdminSenha"], redefinir);
-        await Sincronizar(users, log, emails, cfg["Seed:Admin2Email"], cfg["Seed:Admin2Senha"], redefinir);
+        await Sincronizar(users, log, emails, cfg["Seed:AdminEmail"], cfg["Seed:AdminSenha"], redefinir, "Admin", "Administrador", true);
+        await Sincronizar(users, log, emails, cfg["Seed:Admin2Email"], cfg["Seed:Admin2Senha"], redefinir, "Admin", "Administrador", true);
+        await Sincronizar(users, log, emails, cfg["Seed:ToChegandoEmail"], cfg["Seed:ToChegandoSenha"], redefinir, ToChegandoRole, "Tô chegando", false);
     }
 
+    public const string ToChegandoRole = "ToChegando";
     const string CorToChegando = "#c98a4b";
     const string CorOhDiCasa = "#eca71c";
 
     static async Task Sincronizar(UserManager<ApplicationUser> um, ILogger log, HashSet<string> emailsDasChaves,
-        string? email, string? senha, bool redefinir)
+        string? email, string? senha, bool redefinir, string role, string nomePadrao, bool permiteRenomear)
     {
         if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(senha)) return;
         email = email.Trim();
@@ -78,7 +80,7 @@ public static class DbSeeder
                 .Where(x => x.Email == null || !emailsDasChaves.Contains(x.Email.ToLower()))
                 .ToListAsync();
 
-            if (antigos.Count == 1)
+            if (permiteRenomear && antigos.Count == 1)
             {
                 u = antigos[0];
                 u.Email = email;
@@ -92,15 +94,16 @@ public static class DbSeeder
             }
             else
             {
-                var novo = new ApplicationUser { UserName = email, Email = email, Nome = "Administrador", EmailConfirmed = true };
+                var novo = new ApplicationUser { UserName = email, Email = email, Nome = nomePadrao, EmailConfirmed = true };
                 var res = await um.CreateAsync(novo, senha);
-                if (res.Succeeded) await um.AddToRoleAsync(novo, "Admin");
+                if (res.Succeeded) await um.AddToRoleAsync(novo, role);
                 else log.LogError("Falha ao criar {Email}: {Erros}", email, string.Join("; ", res.Errors.Select(e => e.Description)));
                 return;
             }
         }
 
-        if (!await um.IsInRoleAsync(u, "Admin")) await um.AddToRoleAsync(u, "Admin");
+        if (!await um.IsInRoleAsync(u, role)) await um.AddToRoleAsync(u, role);
+        if (role != "Admin" && await um.IsInRoleAsync(u, "Admin")) await um.RemoveFromRoleAsync(u, "Admin");
 
         if (redefinir && !await um.CheckPasswordAsync(u, senha))
         {
